@@ -1,29 +1,34 @@
 package ua.lpnu.kzp;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 class MainTest {
-
     @Test
-    void testAverageCalculation() {
-        int totalPages = 912;
-        int count = 3;
-        double expectedAverage = 304.0;
-        double actualAverage = (double) totalPages / count;
+    void calculatesRequiredSummaryForVariantSeven() {
+        Trip passenger = new PassengerTrip(
+                "AA-1", "Олена", 100, 10, "2026-11-20", 20);
+        Trip cargo = new CargoTrip(
+                "BC-1", "Іван", 300, 40, "2026-11-21", 5);
 
-        assertEquals(expectedAverage, actualAverage, 0.0001, "Середнє значення сторінок обчислено некоректно");
+        TripSummary summary = Main.calculateSummary(List.of(passenger, cargo));
+
+        assertEquals(2, summary.validCount());
+        assertEquals(400.0, summary.totalKm(), 0.0001);
+        assertEquals(12.5, summary.averageFuelConsumption(), 0.0001);
+        assertEquals(300.0, summary.longestTripKm(), 0.0001);
     }
 
     @Test
-    void testCsvParsingLogic() {
-        String validLine = "Кобзар;Тарас Шевченко;720;450.00";
-        String[] fields = validLine.split(";", -1);
+    void returnsZeroAverageWhenThereAreNoTrips() {
+        TripSummary summary = Main.calculateSummary(List.of());
 
-        assertEquals(4, fields.length);
-        assertEquals("Кобзар", fields[0]);
-        assertTrue(Integer.parseInt(fields[2].trim()) > 0);
+        assertEquals(0, summary.validCount());
+        assertEquals(0.0, summary.totalKm(), 0.0001);
+        assertEquals(0.0, summary.averageFuelConsumption(), 0.0001);
+        assertEquals(0.0, summary.longestTripKm(), 0.0001);
     }
 }

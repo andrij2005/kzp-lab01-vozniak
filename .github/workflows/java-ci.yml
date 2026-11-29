@@ -1,0 +1,47 @@
+name: Java CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run tests
+        run: |
+          if ("${{ runner.os }}" -eq "Windows") { .\mvnw.cmd test }
+          else { ./mvnw test }
+        shell: pwsh
+
+      - name: Run verification
+        run: |
+          if ("${{ runner.os }}" -eq "Windows") { .\mvnw.cmd verify }
+          else { ./mvnw verify }
+        shell: pwsh
+
+      - name: Package JAR
+        run: |
+          if ("${{ runner.os }}" -eq "Windows") { .\mvnw.cmd package }
+          else { ./mvnw package }
+        shell: pwsh
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab03-var7-${{ matrix.os }}
+          path: target/*-all.jar
