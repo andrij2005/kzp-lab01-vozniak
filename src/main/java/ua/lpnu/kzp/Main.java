@@ -5,8 +5,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Головний клас програми «Автопарк і поїздки».
@@ -63,7 +66,7 @@ public class Main {
 
         TripSummary summary = calculateSummary(trips);
         StringBuilder report = new StringBuilder();
-        report.append("=== ЗВІТ АВТОПАРКУ І ПОЇЗДОК (Лабораторна № 3, варіант № 7) ===\n");
+        report.append("=== ЗВІТ АВТОПАРКУ І ПОЇЗДОК (Лабораторна № 4, варіант № 7) ===\n");
         report.append(String.format(
                 Locale.ROOT,
                 "Оброблено рядків: %d (Успішно: %d, Помилок: %d)%n%n",
@@ -101,6 +104,8 @@ public class Main {
                         ? ""
                         : " (" + summary.longestTripDescription() + ")"));
 
+        appendStreamQueryResults(report, trips);
+
         System.out.print(report);
 
         try {
@@ -114,23 +119,103 @@ public class Main {
         }
     }
 
+    private static void appendStreamQueryResults(
+            StringBuilder report, List<Trip> trips) {
+        List<Trip> longerTrips = TripStreamService.filterTripsLongerThan100Km(trips);
+        List<String> vehicleNames = TripStreamService.extractVehicleNames(trips);
+        Map<String, Double> averageFuelByVehicle =
+                TripStreamService.calculateAverageFuelConsumptionByVehicle(trips);
+        DoubleSummaryStatistics kmStatistics =
+                TripStreamService.getKmStatistics(trips);
+        List<Trip> topTrips = TripStreamService.getTopLongestTrips(trips, 5);
+        Optional<Trip> foundTrip = trips.stream()
+                .findFirst()
+                .flatMap(trip -> TripStreamService.findTripByVehicleAndDate(
+                        trips, trip.getVehicle(), trip.getDate()));
+
+        report.append("\nЗапити Stream API (Лабораторна № 4):\n");
+
+        report.append(String.format(
+                Locale.ROOT,
+                "1. Поїздки понад 100 км (%d):%n",
+                longerTrips.size()));
+        if (longerTrips.isEmpty()) {
+            report.append("- Немає поїздок, що відповідають умові\n");
+        } else {
+            for (Trip trip : longerTrips) {
+                report.append("- ").append(trip).append('\n');
+            }
+        }
+
+        report.append("2. Автомобілі поїздок: ")
+                .append(vehicleNames)
+                .append('\n');
+
+        report.append("3. Середня скоригована витрата за автомобілем:\n");
+        if (averageFuelByVehicle.isEmpty()) {
+            report.append("- Немає даних\n");
+        } else {
+            averageFuelByVehicle.entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> report.append(String.format(
+                            Locale.ROOT,
+                            "- %s: %.2f л/100 км%n",
+                            entry.getKey(),
+                            entry.getValue())));
+        }
+
+        report.append(String.format(
+                Locale.ROOT,
+                "4. Статистика кілометражу: кількість %d, сума %.2f км, "
+                        + "середнє %.2f км, мінімум %s, максимум %s%n",
+                kmStatistics.getCount(),
+                kmStatistics.getSum(),
+                kmStatistics.getAverage(),
+                kmStatistics.getCount() == 0
+                        ? "немає даних"
+                        : String.format(Locale.ROOT, "%.2f км", kmStatistics.getMin()),
+                kmStatistics.getCount() == 0
+                        ? "немає даних"
+                        : String.format(Locale.ROOT, "%.2f км", kmStatistics.getMax())));
+
+        report.append("5. Топ-5 найдовших поїздок:\n");
+        if (topTrips.isEmpty()) {
+            report.append("- Немає поїздок\n");
+        } else {
+            for (int i = 0; i < topTrips.size(); i++) {
+                report.append(String.format(
+                        Locale.ROOT,
+                        "%d. %s%n",
+                        i + 1,
+                        topTrips.get(i)));
+            }
+        }
+
+        report.append("6. Пошук першої поїздки за авто й датою: ");
+        report.append(foundTrip.map(Trip::toString).orElse("Не знайдено"));
+        report.append('\n');
+    }
+
     /**
      * Обчислює чотири підсумкові показники для колекції поїздок.
      */
     public static TripSummary calculateSummary(List<Trip> trips) {
-        double totalKm = 0.0;
-        double totalFuel = 0.0;
-        double longestTripKm = 0.0;
-        String longestTripDescription = "";
-
-        for (Trip trip : trips) {
-            totalKm += trip.getKm();
-            totalFuel += trip.getFuelLiters();
-            if (trip.getKm() > longestTripKm) {
-                longestTripKm = trip.getKm();
-                longestTripDescription = trip.toString();
-            }
-        }
+        var kmStatistics = TripStreamService.getKmStatistics(trips);
+        double totalKm = kmStatistics.getSum();
+        double totalFuel = trips.stream()
+                .mapToDouble(Trip::getFuelLiters)
+                .sum();
+        double longestTripKm = kmStatistics.getCount() > 0
+                ? kmStatistics.getMax()
+                : 0.0;
+        String longestTripDescription = kmStatistics.getCount() > 0
+                && longestTripKm > 0.0
+                ? trips.stream()
+                        .filter(trip -> trip.getKm() == longestTripKm)
+                        .findFirst()
+                        .map(Trip::toString)
+                        .orElse("")
+                : "";
 
         double averageFuelConsumption =
                 totalKm > 0.0 ? totalFuel / totalKm * 100.0 : 0.0;
