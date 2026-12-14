@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
@@ -19,14 +20,20 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        if (args.length > 0 && "--lab5".equals(args[0])) {
+            runLab5Demo();
+            return;
+        }
+
         Path inputPath = Path.of("data", "input.csv");
         Path outputPath = Path.of("out", "report.txt");
 
         for (int i = 0; i < args.length; i++) {
             if ("--help".equals(args[i])) {
                 System.out.print(
-                        "Використання: java -jar lab01-1.0.0-all.jar [--input файл] [--output файл]%n"
-                                .replace("%n", System.lineSeparator()));
+                        "Використання: java -jar lab01-1.0.0-all.jar "
+                                + "[--input файл] [--output файл] [--lab5]"
+                                + System.lineSeparator());
                 return;
             }
             if ("--input".equals(args[i]) && i + 1 < args.length) {
@@ -116,6 +123,60 @@ public class Main {
             Files.writeString(outputPath, report.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             System.err.println("Помилка запису у файл звіту: " + e.getMessage());
+        }
+    }
+
+    private static void runLab5Demo() {
+        Repository<TripRecord> repository = new Repository<>();
+        repository.add(new TripRecord(
+                "AA-1234-БО",
+                "Олена Петренко",
+                LocalDate.of(2026, 11, 20),
+                120.5,
+                14.2));
+        repository.add(new TripRecord(
+                "BC-7788-КХ",
+                "Іван Коваленко",
+                LocalDate.of(2026, 11, 21),
+                350.0,
+                52.5));
+        repository.add(new TripRecord(
+                "AB-1111-АІ",
+                "Марія, Шевчук",
+                LocalDate.of(2026, 11, 22),
+                185.0,
+                27.0));
+        repository.add(new TripRecord(
+                "Авто, \"спец\"\nрядок",
+                "Петро Бондар",
+                LocalDate.of(2026, 11, 23),
+                420.0,
+                70.0));
+        repository.add(new TripRecord(
+                "AA-1234-БО",
+                "Оксана Мельник",
+                LocalDate.of(2026, 11, 24),
+                145.0,
+                18.3));
+
+        Path csvPath = Path.of("data", "lab05-trips.csv");
+        try {
+            TripRecordCsvStorage.write(csvPath, repository);
+            Repository<TripRecord> restored = TripRecordCsvStorage.read(csvPath);
+            if (!repository.all().equals(restored.all())) {
+                throw new DataStorageException("CSV round-trip verification failed");
+            }
+            System.out.printf(
+                    Locale.ROOT,
+                    "ЛР5: експортовано й відновлено %d записів: %s%nRound-trip: успішно%n",
+                    restored.all().size(),
+                    csvPath);
+        } catch (DataStorageException e) {
+            System.err.println("Помилка демонстрації ЛР5: " + e.getMessage());
+            if (e.getCause() != null) {
+                e.getCause().printStackTrace(System.err);
+            }
+            System.exit(1);
         }
     }
 
