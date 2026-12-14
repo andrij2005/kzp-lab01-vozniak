@@ -43,5 +43,5 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: lab03-var7-${{ matrix.os }}
+          name: lab05-var7-${{ matrix.os }}
           path: target/*-all.jar
