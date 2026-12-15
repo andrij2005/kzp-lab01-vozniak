@@ -928,5 +928,19 @@ Java-частина не змінювалася; усі 30 наявних JUnit-
 | #29 | Реалізовано відбір `kilometers > 100`, словник за `vehicle` і множину `driver` | Тести аналізу пройдено |
 | #30 | Додано модульні pytest-тести для позитивних і негативних сценаріїв | 20 тестів пройдено |
 | #31 | Налаштовано `pyproject.toml`, Ruff та збірку wheel | Ruff і build пройдено |
-| #32 | Додано GitHub Actions для Ubuntu, Windows і macOS | Очікується перевірка у GitHub після push |
+| #32 | Додано GitHub Actions для Ubuntu, Windows і macOS | Python CI і Java CI пройдено на трьох ОС |
 | #33 | Оновлено README, REPORT, приклад CSV і приклад звіту | Перегляд документації та локальні перевірки пройдено |
+
+### GitHub Pull Request, CI та артефакти
+
+- Pull Request: [#34 «Lab 6 - Python implementation for variant 7»](https://github.com/andrij2005/kzp-lab01-vozniak/pull/34).
+- [Успішний запуск Python CI](https://github.com/andrij2005/kzp-lab01-vozniak/actions/runs/49653109271).
+- [Успішний запуск Java CI](https://github.com/andrij2005/kzp-lab01-vozniak/actions/runs/49653109241).
+- Wheel-артефакти:
+  - [Ubuntu](https://github.com/andrij2005/kzp-lab01-vozniak/actions/runs/49653109271/artifacts/16931688313);
+  - [Windows](https://github.com/andrij2005/kzp-lab01-vozniak/actions/runs/49653109271/artifacts/16933485919);
+  - [macOS](https://github.com/andrij2005/kzp-lab01-vozniak/actions/runs/49653109271/artifacts/16933331854).
+
+На момент підготовки звіту Pull Request #34 залишався відкритим і не зливався
+у `main`. Усі перевірки Python CI та Java CI завершилися успішно на Ubuntu,
+Windows і macOS.
