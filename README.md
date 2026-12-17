@@ -84,3 +84,37 @@ python -m venv .venv-wheel
 .\.venv-wheel\Scripts\python.exe -m pip install --no-deps dist\<wheel-файл>.whl
 .\.venv-wheel\Scripts\python.exe -m kzp_lab06.cli data\trips.csv reports\wheel-report.txt
 ```
+
+## Лабораторна робота №7
+
+ЛР7 додає окремий Python-пакет `kzp_lab07` з об'єктною моделлю поїздок.
+Пакет ЛР6, його п'ятиколонковий CSV і звіт залишаються без змін. Для ЛР7
+використовується окремий файл `data/trips-lab07.csv` із полями:
+
+```text
+vehicle,driver,date,kilometers,fuel_liters,type,extra_value
+```
+
+`type` має значення `PASSENGER` або `CARGO`; `extra_value` означає кількість
+пасажирів або вагу вантажу в тоннах. Чотири коректні записи взято з наявного
+Java-файлу `data/input.csv`; ще два позначені як демонстраційні, щоб у прикладі
+були щонайменше шість поїздок і обидва підтипи.
+
+`PassengerTrip.fuel_need()` застосовує поправку 0,2% за пасажира,
+а `CargoTrip.fuel_need()` — 3% за тонну. Ці формули не задані методичкою:
+вони перенесені з попередньої Java-моделі проєкту. Результат — скоригована
+витрата на 100 км; для нульового кілометражу повертається `0`, як і в Java.
+Аналіз зберігає відбір поїздок понад 100 км і рахує середню скориговану
+витрату за автомобілем.
+
+Запуск CLI ЛР7 у Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m kzp_lab07.cli data\trips-lab07.csv reports\trip-report-lab07.txt
+```
+
+Структура нового пакета: `models.py` (класи, протокол і незмінний підсумок),
+`loader.py` (CSV у об'єкти), `analysis.py` (обчислення), `reporting.py` (окремий
+звіт), `errors.py` і `cli.py`. Перевірки виконуйте тими самими командами pytest
+і Ruff, що й для ЛР6. Entry point `kzp-report-lab07` також додається до wheel;
+`kzp-report` залишається CLI ЛР6.

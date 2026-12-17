@@ -37,5 +37,5 @@ jobs:
       - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
-          name: lab06-wheel-${{ matrix.os }}
+          name: lab07-wheel-${{ matrix.os }}
           path: dist/*.whl

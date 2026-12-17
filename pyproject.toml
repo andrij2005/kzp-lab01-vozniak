@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kzp-lab06"
-version = "0.1.0"
-description = "Python CSV report for fleet trips"
+name = "kzp-lab07"
+version = "0.2.0"
+description = "Python CSV reports for fleet trips, Labs 6 and 7"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
@@ -17,6 +17,7 @@ dev = [
 
 [project.scripts]
 kzp-report = "kzp_lab06.cli:main"
+kzp-report-lab07 = "kzp_lab07.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
